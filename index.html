@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>능률 VOCA 어원편 레벨테스트</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Noto Sans KR','DM Sans',sans-serif;background:#0c1220;min-height:100vh;color:#f0f4f8;overflow-x:hidden}
+.screen{display:none;min-height:100vh}.screen.active{display:flex}
+body::before{content:'';position:fixed;top:-30%;right:-20%;width:600px;height:600px;background:radial-gradient(circle,rgba(56,189,248,0.07) 0%,transparent 70%);pointer-events:none}
+body::after{content:'';position:fixed;bottom:-20%;left:-10%;width:500px;height:500px;background:radial-gradient(circle,rgba(168,85,247,0.05) 0%,transparent 70%);pointer-events:none}
+
+/* INTRO */
+#intro{align-items:center;justify-content:center;padding:24px;flex-direction:column;position:relative;z-index:1}
+.intro-wrap{max-width:520px;width:100%;text-align:center}
+.intro-sub{font-family:'DM Sans',sans-serif;font-size:12px;letter-spacing:5px;color:#38bdf8;text-transform:uppercase;margin-bottom:20px;font-weight:600}
+.intro-title{font-size:34px;font-weight:800;line-height:1.4;margin-bottom:12px;background:linear-gradient(135deg,#f0f4f8,#94a3b8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.intro-desc{color:#64748b;font-size:14px;line-height:1.9;margin:16px 0 28px}
+.tag-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:32px}
+.tag{font-size:11px;padding:5px 12px;border-radius:20px;font-weight:600;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03)}
+.btn-start{background:linear-gradient(135deg,#0ea5e9,#8b5cf6);color:white;border:none;border-radius:14px;padding:16px 52px;font-size:16px;font-weight:700;cursor:pointer;transition:all .25s;box-shadow:0 4px 24px rgba(14,165,233,0.25);font-family:'Noto Sans KR',sans-serif}
+.btn-start:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(14,165,233,0.35)}
+
+/* QUIZ */
+#quiz{flex-direction:column;align-items:center;padding:20px;position:relative;z-index:1}
+.top-bar{max-width:540px;width:100%;margin-bottom:28px}
+.top-info{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.top-info .cat-tag{font-size:11px;padding:3px 10px;border-radius:6px;font-weight:700}
+.top-info .counter{font-size:13px;color:#64748b;font-family:'DM Sans',sans-serif}
+.progress-track{height:3px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#0ea5e9,#8b5cf6);border-radius:2px;transition:width .4s ease}
+.q-card{max-width:540px;width:100%;background:rgba(255,255,255,0.03);border-radius:20px;padding:32px 28px;border:1px solid rgba(255,255,255,0.06);box-shadow:0 12px 40px rgba(0,0,0,0.3)}
+.q-type{display:inline-block;padding:4px 12px;border-radius:6px;font-size:11px;font-weight:700;margin-bottom:18px}
+.q-type.meaning{background:rgba(56,189,248,0.12);color:#7dd3fc}
+.q-type.context{background:rgba(251,191,36,0.12);color:#fbbf24}
+.word-display{font-family:'DM Sans',serif;font-size:30px;font-weight:800;margin-bottom:8px;letter-spacing:-.5px}
+.q-text{color:#94a3b8;font-size:15px;line-height:1.7;margin-bottom:28px}
+.q-text.ctx{color:#e2e8f0;font-size:15px}
+.options{display:flex;flex-direction:column;gap:10px}
+.opt-btn{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:14px 18px;text-align:left;color:#cbd5e1;font-size:15px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:12px;font-family:'Noto Sans KR',sans-serif}
+.opt-btn:hover:not(.locked){background:rgba(255,255,255,0.08)}
+.opt-btn .letter{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:rgba(255,255,255,0.06);color:#64748b;flex-shrink:0}
+.opt-btn.correct{background:rgba(34,197,94,0.15);border-color:rgba(34,197,94,0.4);color:#86efac}
+.opt-btn.wrong{background:rgba(239,68,68,0.12);border-color:rgba(239,68,68,0.3);color:#fca5a5}
+.feedback{margin-top:20px;padding:12px 16px;border-radius:10px;display:none}
+.feedback.show{display:block}
+.feedback.correct-fb{background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2)}
+.feedback.wrong-fb{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2)}
+.feedback .fb-title{font-size:14px;font-weight:700;margin-bottom:4px}
+.feedback .fb-title.ct{color:#86efac}.feedback .fb-title.wt{color:#fca5a5}
+.feedback .fb-root{font-size:12px;color:#94a3b8}
+.feedback .fb-day{font-size:11px;color:#64748b;margin-top:3px}
+
+/* RESULT */
+#result{flex-direction:column;align-items:center;padding:40px 20px;position:relative;z-index:1}
+.result-wrap{max-width:600px;width:100%}
+.result-header{text-align:center;margin-bottom:40px}
+.result-sub{font-size:13px;letter-spacing:4px;color:#94a3b8;margin-bottom:12px}
+.result-score{font-size:48px;font-weight:800}.result-score .of{font-size:24px;color:#64748b}
+.result-level{display:inline-block;background:linear-gradient(135deg,#0ea5e9,#8b5cf6);border-radius:20px;padding:6px 20px;font-size:18px;font-weight:700;margin-top:8px}
+.result-box{background:rgba(255,255,255,0.04);border-radius:16px;padding:24px;margin-bottom:20px;border:1px solid rgba(255,255,255,0.08)}
+.result-box .box-title{font-size:13px;color:#94a3b8;font-weight:600;margin-bottom:16px}
+.bar-row{margin-bottom:14px}.bar-label{display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px}
+.bar-label .name{font-weight:700}.bar-label .nums{color:#94a3b8}
+.bar-track{height:8px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width 1s ease-out}
+.eval-box{border-radius:16px;padding:24px;margin-bottom:20px}
+.eval-box.assessment{background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.2)}
+.eval-box.bookrec{background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2)}
+.eval-box .eval-title{font-size:14px;font-weight:700;margin-bottom:10px}
+.eval-box.assessment .eval-title{color:#a5b4fc}
+.eval-box.bookrec .eval-title{color:#86efac}
+.eval-box p{color:#cbd5e1;font-size:14px;line-height:1.8}
+.wrong-box{background:rgba(255,255,255,0.04);border-radius:16px;padding:24px;border:1px solid rgba(255,255,255,0.08)}
+.wrong-box .wrong-title{font-size:14px;font-weight:700;margin-bottom:16px}
+.wrong-list{max-height:420px;overflow-y:auto}
+.wrong-item{padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.06)}
+.wrong-item:last-child{border-bottom:none}
+.wrong-item .wi-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.wrong-item .wi-badge{font-size:10px;padding:2px 8px;border-radius:6px;font-weight:700}
+.wrong-item .wi-word{font-size:14px;font-weight:600}
+.wrong-item .wi-q{font-size:13px;color:#94a3b8;margin-bottom:4px}
+.wrong-item .wi-ans{font-size:13px}
+.wrong-item .wi-ans .wa{color:#ef4444}.wrong-item .wi-ans .arrow{color:#475569;margin:0 8px}.wrong-item .wi-ans .ca{color:#4ade80}
+.wrong-item .wi-root{font-size:12px;color:#64748b;margin-top:4px}
+.btn-retry{background:rgba(255,255,255,0.08);color:#94a3b8;border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:12px 32px;font-size:14px;cursor:pointer;font-family:'Noto Sans KR',sans-serif}
+.btn-retry:hover{background:rgba(255,255,255,0.12)}
+@media(max-width:480px){.intro-title{font-size:28px}.word-display{font-size:26px}.q-card{padding:24px 20px}.result-score{font-size:40px}}
+</style>
+</head>
+<body>
+
+<div id="intro" class="screen active">
+<div class="intro-wrap">
+  <div class="intro-sub">능률 VOCA 어원편 기반</div>
+  <h1 class="intro-title">어휘력 레벨테스트</h1>
+  <p class="intro-desc">
+    능률 VOCA 어원편 목차의 접두사·어근·접미사를 기반으로<br>
+    실용 수준의 어휘 50문제를 출제합니다.<br>
+    토익·회화에서 쓰이는 단어 위주 · 5단계 난이도
+  </p>
+  <div class="tag-grid">
+    <span class="tag" style="color:#4ade80;border-color:#4ade8030">접두사 기초</span>
+    <span class="tag" style="color:#38bdf8;border-color:#38bdf830">핵심 어근</span>
+    <span class="tag" style="color:#c084fc;border-color:#c084fc30">접미사 활용</span>
+    <span class="tag" style="color:#f97316;border-color:#f9731630">복합 어근</span>
+    <span class="tag" style="color:#f472b6;border-color:#f472b630">실전 응용</span>
+  </div>
+  <button class="btn-start" onclick="startQuiz()">테스트 시작</button>
+</div>
+</div>
+
+<div id="quiz" class="screen">
+<div class="top-bar">
+  <div class="top-info">
+    <span class="cat-tag" id="qDiffLabel"></span>
+    <span class="counter" id="qCounter"></span>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+<div class="q-card">
+  <div class="q-type" id="typeBadge"></div>
+  <div class="word-display" id="wordDisplay"></div>
+  <p class="q-text" id="qText"></p>
+  <div class="options" id="optionsContainer"></div>
+  <div class="feedback" id="feedback">
+    <div class="fb-title" id="fbTitle"></div>
+    <div class="fb-root" id="fbRoot"></div>
+    <div class="fb-day" id="fbDay"></div>
+  </div>
+</div>
+</div>
+
+<div id="result" class="screen">
+<div class="result-wrap">
+  <div class="result-header">
+    <div class="result-sub">TEST RESULT</div>
+    <div class="result-score"><span id="totalCorrect"></span><span class="of"> / 50</span></div>
+    <div class="result-level" id="levelBadge"></div>
+  </div>
+  <div class="result-box"><div class="box-title">영역별 정답률</div><div id="barsContainer"></div></div>
+  <div class="eval-box assessment"><div class="eval-title">📊 종합 평가</div><p id="assessmentText"></p></div>
+  <div class="eval-box bookrec"><div class="eval-title">📖 학습 방향 추천</div><p id="bookrecText"></p></div>
+  <div class="wrong-box"><div class="wrong-title">❌ 오답 복습</div><div class="wrong-list" id="wrongList"></div></div>
+  <div style="text-align:center;margin-top:30px"><button class="btn-retry" onclick="resetQuiz()">다시 테스트하기</button></div>
+</div>
+</div>
+
+<script>
+// 난이도 1: 접두사 기초 (DAY 01~10 범위 - pro/pre/re/de/inter/trans/un/dis/sub/super/com/auto 등)
+// 난이도 2: 핵심 어근 (DAY 11~22 범위 - fac/port/cap/sta/mov/tract/crea/vis/pos/struct/ject/cede 등)
+// 난이도 3: 접미사 활용 (DAY 55~60 + 어근 응용 - 형용사형/명사형/동사형 접미사)
+// 난이도 4: 복합 어근 (DAY 23~40 범위 - 여러 어근 조합)
+// 난이도 5: 실전 응용 (DAY 41~54 범위 - 고급 어근 + 문맥 추론)
+
+const questions = [
+  // ===== 난이도 1: 접두사 기초 (10문제) =====
+  // DAY 01: pro- pre- in- out-
+  {id:1,type:"meaning",diff:1,word:"produce",
+   q:"'produce'의 의미로 가장 적절한 것은?",
+   opts:["생산하다","예방하다","소비하다","수입하다"],ans:0,
+   root:"pro-(앞으로) + duce(이끌다) → 앞으로 이끌어내다",day:"DAY 01 pro-"},
+
+  // DAY 02: re- de-
+  {id:2,type:"context",diff:1,
+   q:"Sales have _____ sharply since last quarter.",
+   opts:["declined","inclined","reclined","combined"],ans:0,
+   root:"de-(아래로) + cline(기울다) → 아래로 기울다 → 감소하다",day:"DAY 02 de-"},
+
+  // DAY 03: fore- over- extra- under-
+  {id:3,type:"meaning",diff:1,word:"overlook",
+   q:"'overlook'의 의미로 가장 적절한 것은?",
+   opts:["간과하다, 내려다보다","지나치게 보다","되돌아보다","살펴보다"],ans:0,
+   root:"over-(위에서) + look(보다) → 위에서 보다 → 간과하다/내려다보다",day:"DAY 03 over-"},
+
+  // DAY 04: inter- trans- ex- dia-
+  {id:4,type:"context",diff:1,
+   q:"The company plans to _____ its business to Southeast Asia.",
+   opts:["expand","expend","expect","export"],ans:0,
+   root:"ex-(밖으로) + pand(펼치다) → 밖으로 펼치다 → 확장하다",day:"DAY 04 ex-"},
+
+  // DAY 05: un- dis- in-
+  {id:5,type:"meaning",diff:1,word:"disapprove",
+   q:"'disapprove'의 의미로 가장 적절한 것은?",
+   opts:["승인하다","반대하다, 못마땅하게 여기다","사라지다","증명하다"],ans:1,
+   root:"dis-(반대) + approve(승인하다) → 승인하지 않다",day:"DAY 05 dis-"},
+
+  // DAY 06: super- up- sub- anti- ante-
+  {id:6,type:"context",diff:1,
+   q:"Please _____ your report to the manager by Friday.",
+   opts:["submit","permit","commit","admit"],ans:0,
+   root:"sub-(아래에) + mit(보내다) → 아래에 보내다 → 제출하다",day:"DAY 06 sub-"},
+
+  // DAY 07: com- sym- ab- se-
+  {id:7,type:"meaning",diff:1,word:"combine",
+   q:"'combine'의 의미로 가장 적절한 것은?",
+   opts:["결합하다","비교하다","경쟁하다","보상하다"],ans:0,
+   root:"com-(함께) + bine(둘) → 둘을 함께하다 → 결합하다",day:"DAY 07 com-"},
+
+  // DAY 08: en- per- a-
+  {id:8,type:"context",diff:1,
+   q:"The new law will _____ companies to reduce carbon emissions.",
+   opts:["enable","ensure","encourage","enforce"],ans:2,
+   root:"en-(만들다) + courage(용기) → 용기를 주다 → 격려하다, 장려하다",day:"DAY 08 en-"},
+
+  // DAY 09: contra- with- ad- tele- auto-
+  {id:9,type:"meaning",diff:1,word:"automatic",
+   q:"'automatic'의 의미로 가장 적절한 것은?",
+   opts:["수동적인","자동적인","진정한","권위 있는"],ans:1,
+   root:"auto-(스스로) + matic → 스스로 작동하는",day:"DAY 09 auto-"},
+
+  // DAY 10: mono-/uni- bi- tri-
+  {id:10,type:"context",diff:1,
+   q:"The employee receives a _____ payment, meaning once a month.",
+   opts:["monthly","biweekly","quarterly","annual"],ans:0,
+   root:"mono-(하나) 관련: 한 달에 한 번 → monthly",day:"DAY 10 mono-/uni-"},
+
+  // ===== 난이도 2: 핵심 어근 (10문제) =====
+  // DAY 11: fac port
+  {id:11,type:"meaning",diff:2,word:"manufacture",
+   q:"'manufacture'의 의미로 가장 적절한 것은?",
+   opts:["제조하다","관리하다","측정하다","유지하다"],ans:0,
+   root:"manu-(손) + fact(만들다) + -ure → 손으로 만들다 → 제조하다",day:"DAY 11 fac"},
+
+  // DAY 12: cap sta
+  {id:12,type:"context",diff:2,
+   q:"The hotel can _____ up to 500 guests at a time.",
+   opts:["accommodate","accumulate","accompany","accomplish"],ans:0,
+   root:"cap(잡다, 담다) 관련: 수용하다",day:"DAY 12 cap"},
+
+  // DAY 13: sta tain
+  {id:13,type:"meaning",diff:2,word:"sustain",
+   q:"'sustain'의 의미로 가장 적절한 것은?",
+   opts:["포함하다","유지하다, 지탱하다","억제하다","획득하다"],ans:1,
+   root:"sus-(=sub, 아래에서) + tain(잡다) → 아래에서 떠받치다 → 유지하다",day:"DAY 13 tain"},
+
+  // DAY 14: mov serv spect
+  {id:14,type:"context",diff:2,
+   q:"The audience was deeply _____ by her performance.",
+   opts:["impressed","depressed","expressed","compressed"],ans:0,
+   root:"im-(안으로) + press(누르다) → 마음속에 누르다 → 감동시키다",day:"DAY 14 spect 관련"},
+
+  // DAY 15: tract gener
+  {id:15,type:"meaning",diff:2,word:"generate",
+   q:"'generate'의 의미로 가장 적절한 것은?",
+   opts:["일반화하다","발생시키다, 만들어내다","관대하다","퇴화하다"],ans:1,
+   root:"gener-(낳다, 종류) + -ate → 만들어내다",day:"DAY 15 gener"},
+
+  // DAY 16: crea vent medi
+  {id:16,type:"context",diff:2,
+   q:"The conference is a great _____ for networking with professionals.",
+   opts:["venue","venture","version","vehicle"],ans:0,
+   root:"ven-(오다) + -ue → 사람들이 오는 곳 → 장소",day:"DAY 16 vent"},
+
+  // DAY 17: vis quir duc
+  {id:17,type:"meaning",diff:2,word:"conduct",
+   q:"'conduct'의 의미로 가장 적절한 것은?",
+   opts:["수행하다, 행동","건설하다","접촉하다","계약하다"],ans:0,
+   root:"con-(함께) + duct(이끌다) → 함께 이끌다 → 수행하다",day:"DAY 17 duc"},
+
+  // DAY 18: pos hab val
+  {id:18,type:"context",diff:2,
+   q:"The data you collected is extremely _____ for our research.",
+   opts:["valuable","available","visible","capable"],ans:0,
+   root:"val-(가치) + -u + -able → 가치가 있는",day:"DAY 18 val"},
+
+  // DAY 19: sign rect form techn
+  {id:19,type:"meaning",diff:2,word:"significant",
+   q:"'significant'의 의미로 가장 적절한 것은?",
+   opts:["중요한, 의미 있는","서명하는","신호의","비슷한"],ans:0,
+   root:"sign-(표시) + -ific + -ant → 표시할 만한 → 중요한",day:"DAY 19 sign"},
+
+  // DAY 20: struct vary simil prim opt
+  {id:20,type:"context",diff:2,
+   q:"We need to _____ the building before the rainy season.",
+   opts:["construct","obstruct","instruct","destruct"],ans:0,
+   root:"con-(함께) + struct(쌓다) → 함께 쌓아올리다 → 건설하다",day:"DAY 20 struct"},
+
+  // ===== 난이도 3: 접미사 활용 + 어근 응용 (10문제) =====
+  // DAY 21: plic ject rat fort
+  {id:21,type:"meaning",diff:3,word:"complicate",
+   q:"'complicate'의 의미로 가장 적절한 것은?",
+   opts:["칭찬하다","복잡하게 하다","따르다","완성하다"],ans:1,
+   root:"com-(함께) + plic(접다) + -ate → 함께 접다 → 복잡하게 하다",day:"DAY 21 plic"},
+
+  // DAY 22: strict fund press clud bio
+  {id:22,type:"context",diff:3,
+   q:"The government decided to _____ access to the military zone.",
+   opts:["restrict","construct","instruct","district"],ans:0,
+   root:"re-(뒤로) + strict(조이다) → 뒤로 조이다 → 제한하다",day:"DAY 22 strict"},
+
+  // DAY 23: cur vid terr tend poss
+  {id:23,type:"meaning",diff:3,word:"currency",
+   q:"'currency'의 의미로 가장 적절한 것은?",
+   opts:["현재의","통화, 화폐","흐름","호기심"],ans:1,
+   root:"cur-(흐르다) + -ency → 흘러다니는 것 → 통화",day:"DAY 23 cur"},
+
+  // DAY 24: ple cult sult cide cede
+  {id:24,type:"context",diff:3,
+   q:"After much discussion, the board finally _____ to move the headquarters.",
+   opts:["decided","divided","provided","resided"],ans:0,
+   root:"de-(완전히) + cide(자르다) → 완전히 잘라내다 → 결정하다",day:"DAY 24 cide"},
+
+  // 접미사: -able/-ible
+  {id:25,type:"meaning",diff:3,word:"accessible",
+   q:"'accessible'의 의미로 가장 적절한 것은?",
+   opts:["접근 가능한","수용할 수 있는","받아들일 수 있는","성취할 수 있는"],ans:0,
+   root:"ac-(=ad, 향하여) + cess(가다) + -ible → 다가갈 수 있는",day:"접미사 -ible"},
+
+  // DAY 25: vert nat rot part flect
+  {id:26,type:"context",diff:3,
+   q:"The mirror _____ the sunlight into the dark room.",
+   opts:["reflected","deflected","inflected","connected"],ans:0,
+   root:"re-(뒤로) + flect(구부리다) → 뒤로 꺾다 → 반사하다",day:"DAY 25 flect"},
+
+  // 접미사: -tion/-sion
+  {id:27,type:"meaning",diff:3,word:"permission",
+   q:"'permission'의 의미로 가장 적절한 것은?",
+   opts:["허가, 승인","영구적","개인의","공연"],ans:0,
+   root:"per-(완전히) + miss(보내다) + -ion → 완전히 보내주기 → 허가",day:"접미사 -sion"},
+
+  // DAY 26: manu cogn grad lax/ly
+  {id:28,type:"context",diff:3,
+   q:"I don't _____ his face. Have we met before?",
+   opts:["recognize","organize","memorize","realize"],ans:0,
+   root:"re-(다시) + cogn(알다) + -ize → 다시 알아보다 → 인식하다",day:"DAY 26 cogn"},
+
+  // DAY 27: volv fer van ess ward art
+  {id:29,type:"meaning",diff:3,word:"transfer",
+   q:"'transfer'의 의미로 가장 적절한 것은?",
+   opts:["이전하다, 옮기다","변환하다","선호하다","참다"],ans:0,
+   root:"trans-(건너) + fer(나르다) → 건너편으로 나르다 → 이전하다",day:"DAY 27 fer"},
+
+  // 접미사: -ful/-less
+  {id:30,type:"context",diff:3,
+   q:"Be _____ when you drive on icy roads.",
+   opts:["careful","careless","hopeful","fearless"],ans:0,
+   root:"care(주의) + -ful(가득한) → 주의가 가득한 → 조심하는",day:"접미사 -ful"},
+
+  // ===== 난이도 4: 복합 어근 (10문제) =====
+  // DAY 28: magni flu it cern
+  {id:31,type:"meaning",diff:4,word:"influence",
+   q:"'influence'의 의미로 가장 적절한 것은?",
+   opts:["영향, 영향을 미치다","유창한","유입하다","풍부한"],ans:0,
+   root:"in-(안으로) + flu(흐르다) + -ence → 안으로 흘러드는 것 → 영향",day:"DAY 28 flu"},
+
+  // DAY 29: not car ag tact
+  {id:32,type:"context",diff:4,
+   q:"She handled the sensitive situation with great _____.",
+   opts:["tact","tack","taint","talent"],ans:0,
+   root:"tact(만지다) → 적절히 만지듯 다루기 → 재치, 요령",day:"DAY 29 tact"},
+
+  // DAY 30: clin fin mand loc path
+  {id:33,type:"meaning",diff:4,word:"allocate",
+   q:"'allocate'의 의미로 가장 적절한 것은?",
+   opts:["위치시키다","할당하다, 배분하다","잠그다","허용하다"],ans:1,
+   root:"al-(=ad, 향하여) + loc(장소) + -ate → 장소를 정해주다 → 할당하다",day:"DAY 30 loc"},
+
+  // DAY 31: cap2 sum equ/ident solv neg log memor
+  {id:34,type:"context",diff:4,
+   q:"We need to _____ this problem before the deadline.",
+   opts:["resolve","dissolve","revolve","involve"],ans:0,
+   root:"re-(다시) + solve(풀다) → 다시 풀다 → 해결하다",day:"DAY 31 solv"},
+
+  // DAY 32: cause via rang pend apt spond
+  {id:35,type:"meaning",diff:4,word:"respond",
+   q:"'respond'의 의미로 가장 적절한 것은?",
+   opts:["책임지다","응답하다, 반응하다","중지하다","의존하다"],ans:1,
+   root:"re-(뒤로) + spond(약속하다) → 약속에 응하다 → 응답하다",day:"DAY 32 spond"},
+
+  // DAY 33: tribut grat oper sting gard flo
+  {id:36,type:"context",diff:4,
+   q:"She made a significant _____ to the success of the project.",
+   opts:["contribution","distribution","attribution","constitution"],ans:0,
+   root:"con-(함께) + tribut(주다) + -ion → 함께 주기 → 기여, 공헌",day:"DAY 33 tribut"},
+
+  // DAY 35: dict vad mod ordin cid
+  {id:37,type:"meaning",diff:4,word:"predict",
+   q:"'predict'의 의미로 가장 적절한 것은?",
+   opts:["모순되다","예측하다","지시하다","처방하다"],ans:1,
+   root:"pre-(미리) + dict(말하다) → 미리 말하다 → 예측하다",day:"DAY 35 dict"},
+
+  // DAY 36: mechan min dom od pen pel
+  {id:38,type:"context",diff:4,
+   q:"The company has a _____ position in the smartphone market.",
+   opts:["dominant","dormant","domestic","moderate"],ans:0,
+   root:"dom-(지배하다) + -in + -ant → 지배하는 → 지배적인",day:"DAY 36 dom"},
+
+  // DAY 38: pass ped us jus per soci
+  {id:39,type:"meaning",diff:4,word:"associate",
+   q:"'associate'의 의미로 가장 적절한 것은?",
+   opts:["연상하다, 관련짓다; 동료","사회의","협상하다","평가하다"],ans:0,
+   root:"as-(=ad) + soci(동료) + -ate → 동료로 만들다 → 연관짓다",day:"DAY 38 soci"},
+
+  // DAY 39: voc long mun popul frag grav
+  {id:40,type:"context",diff:4,
+   q:"The lawyer was known as a strong _____ for human rights.",
+   opts:["advocate","provocateur","invocation","vocabulary"],ans:0,
+   root:"ad-(향하여) + voc(부르다) + -ate → 부르다 → 옹호자, 지지하다",day:"DAY 39 voc"},
+
+  // ===== 난이도 5: 실전 응용 (10문제) =====
+  // DAY 40: aster surg sens cord termin
+  {id:41,type:"meaning",diff:5,word:"terminate",
+   q:"'terminate'의 의미로 가장 적절한 것은?",
+   opts:["결정하다","끝내다, 종료하다","결심하다","시작하다"],ans:1,
+   root:"termin-(끝, 경계) + -ate → 끝내다",day:"DAY 40 termin"},
+
+  // DAY 41: ment limin text prehend sper pleas
+  {id:42,type:"context",diff:5,
+   q:"The instructions were difficult to _____; they were poorly written.",
+   opts:["comprehend","apprehend","reprehend","suspend"],ans:0,
+   root:"com-(완전히) + prehend(잡다) → 완전히 잡다 → 이해하다",day:"DAY 41 prehend"},
+
+  // DAY 42: mit der cert spir
+  {id:43,type:"meaning",diff:5,word:"transmit",
+   q:"'transmit'의 의미로 가장 적절한 것은?",
+   opts:["전송하다, 전달하다","허락하다","맡기다","생략하다"],ans:0,
+   root:"trans-(건너서) + mit(보내다) → 건너서 보내다 → 전송하다",day:"DAY 42 mit"},
+
+  // DAY 43: sequ phan cit tail patr plaud
+  {id:44,type:"context",diff:5,
+   q:"The events that followed were a natural _____ of the initial decision.",
+   opts:["consequence","sequence","frequency","eloquence"],ans:0,
+   root:"con-(함께) + sequ(따르다) + -ence → 함께 따라오는 것 → 결과",day:"DAY 43 sequ"},
+
+  // DAY 46: sid proper temper lack flict lig tru
+  {id:45,type:"meaning",diff:5,word:"conflict",
+   q:"'conflict'의 의미로 가장 적절한 것은?",
+   opts:["갈등, 충돌","영향","반영하다","합류하다"],ans:0,
+   root:"con-(함께) + flict(치다) → 서로 치다 → 충돌",day:"DAY 46 flict"},
+
+  // DAY 47: bar nov sert tempt spher fus centr tort
+  {id:46,type:"context",diff:5,
+   q:"Don't let anyone _____ you into making a hasty decision.",
+   opts:["tempt","attempt","contempt","exempt"],ans:0,
+   root:"tempt(시도하다, 유혹하다) → 유혹하다",day:"DAY 47 tempt"},
+
+  // DAY 48: cred fals host fid trad dam punct norm vag
+  {id:47,type:"meaning",diff:5,word:"credentials",
+   q:"'credentials'의 의미로 가장 적절한 것은?",
+   opts:["신뢰도","자격 증명, 신임장","신용카드","믿음"],ans:1,
+   root:"cred-(믿다) + -entials → 믿음을 주는 것 → 자격 증명",day:"DAY 48 cred"},
+
+  // DAY 50: civi don liber ann electr ori sci merge sure
+  {id:48,type:"context",diff:5,
+   q:"The two companies decided to _____ to become more competitive.",
+   opts:["merge","emerge","submerge","diverge"],ans:0,
+   root:"merge(합치다) → 합병하다",day:"DAY 50 merge"},
+
+  // DAY 52: lect2 scend liter vot band sacr priv char und
+  {id:49,type:"meaning",diff:5,word:"privilege",
+   q:"'privilege'의 의미로 가장 적절한 것은?",
+   opts:["사생활","특권, 특전","박탈","개인의"],ans:1,
+   root:"priv-(개인의) + leg(법) + -e → 개인을 위한 법 → 특권",day:"DAY 52 priv"},
+
+  // DAY 53: vict tempor mir nounce numer lus mut corp merc vol
+  {id:50,type:"context",diff:5,
+   q:"The team announced a _____ partnership with the international firm.",
+   opts:["mutual","virtual","actual","visual"],ans:0,
+   root:"mut-(바꾸다) + -ual → 서로 바꾸는 → 상호의",day:"DAY 53 mut"}
+];
+
+const diffLabels={1:"접두사 기초",2:"핵심 어근",3:"접미사 활용",4:"복합 어근",5:"실전 응용"};
+const diffColors={1:"#4ade80",2:"#38bdf8",3:"#c084fc",4:"#f97316",5:"#f472b6"};
+let currentQ=0,answers={},locked=false;
+
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0)}
+
+function startQuiz(){currentQ=0;answers={};locked=false;showScreen('quiz');renderQuestion()}
+
+function renderQuestion(){
+  const q=questions[currentQ];
+  const dl=document.getElementById('qDiffLabel');
+  dl.textContent=diffLabels[q.diff];dl.style.background=diffColors[q.diff]+'20';dl.style.color=diffColors[q.diff];
+  document.getElementById('qCounter').textContent=`${currentQ+1} / ${questions.length}`;
+  document.getElementById('progressFill').style.width=`${(currentQ/questions.length)*100}%`;
+  const badge=document.getElementById('typeBadge');
+  badge.textContent=q.type==='meaning'?'단어 뜻':'문맥 파악';
+  badge.className=`q-type ${q.type}`;
+  const w=document.getElementById('wordDisplay');
+  w.textContent=q.word||'';w.style.display=q.word?'block':'none';
+  const qt=document.getElementById('qText');
+  qt.textContent=q.q;qt.className=q.type==='context'?'q-text ctx':'q-text';
+  const c=document.getElementById('optionsContainer');c.innerHTML='';
+  q.opts.forEach((opt,i)=>{
+    const b=document.createElement('button');b.className='opt-btn';
+    b.innerHTML=`<span class="letter">${String.fromCharCode(65+i)}</span><span>${opt}</span>`;
+    b.onclick=()=>selectOption(i);c.appendChild(b);
+  });
+  const fb=document.getElementById('feedback');fb.className='feedback';fb.style.display='none';locked=false;
+}
+
+function selectOption(idx){
+  if(locked)return;locked=true;
+  const q=questions[currentQ];answers[q.id]=idx;
+  const isC=idx===q.ans;
+  document.querySelectorAll('.opt-btn').forEach((b,i)=>{
+    b.classList.add('locked');
+    if(i===q.ans)b.classList.add('correct');
+    else if(i===idx&&!isC)b.classList.add('wrong');
+  });
+  const fb=document.getElementById('feedback');
+  fb.style.display='block';fb.className=`feedback show ${isC?'correct-fb':'wrong-fb'}`;
+  const ft=document.getElementById('fbTitle');
+  ft.textContent=isC?'정답! ✓':'오답 ✗';ft.className=`fb-title ${isC?'ct':'wt'}`;
+  document.getElementById('fbRoot').textContent='💡 '+q.root;
+  document.getElementById('fbDay').textContent='📘 '+q.day;
+  setTimeout(()=>{
+    if(currentQ<questions.length-1){currentQ++;renderQuestion()}
+    else showResult();
+  },1800);
+}
+
+function showResult(){
+  showScreen('result');
+  const byDiff={};for(let d=1;d<=5;d++)byDiff[d]={correct:0,total:0};
+  let total=0;
+  questions.forEach(q=>{byDiff[q.diff].total++;if(answers[q.id]===q.ans){byDiff[q.diff].correct++;total++}});
+  document.getElementById('totalCorrect').textContent=total;
+  const pct=(total/50)*100;
+  let level,rec,bookRec;
+  if(pct>=90){
+    level="🏆 어원 마스터";
+    rec="어원편 어휘를 거의 완벽하게 이해하고 계십니다. 접두사·어근·접미사를 활용한 어휘 추론 능력이 뛰어나요. 이제 실전 독해와 회화에서 이 어휘들을 적극 활용하는 단계로 넘어가시면 됩니다.";
+    bookRec="어원편은 복습용으로 빠르게 훑고, 토익 실전 문제집이나 영어 원서로 어휘 활용력을 키우세요. 다이빙 관련 영문 자료를 읽으며 실전 적용하는 것도 좋습니다.";
+  }else if(pct>=74){
+    level="🥇 상급";
+    rec="기본 접두사와 핵심 어근은 잘 익혀져 있습니다. 복합 어근이나 실전 응용에서 약간의 보강이 필요해요. 어원을 통한 단어 추론 감각이 있으니 조금만 더 다듬으면 됩니다.";
+    bookRec="「능률 VOCA 어원편 고등 (예비고~고2)」을 추천합니다. 체계적인 DAY별 구성으로 약한 어근 영역을 집중 보강할 수 있어요. 특히 뒤쪽 DAY(30~54)의 고급 어근을 중점적으로 학습하세요.";
+  }else if(pct>=54){
+    level="🥈 중급";
+    rec="접두사는 비교적 잘 알고 있지만 어근 영역에서 보강이 필요합니다. 어근을 체계적으로 익히면 모르는 단어도 뜻을 추론할 수 있게 되어 토익이나 회화에서 큰 도움이 됩니다.";
+    bookRec="「능률 VOCA 어원편 (어원으로 쉽게 외우는)」으로 시작하세요. 오른쪽 책이 접두사→접미사→어근 순으로 구성되어 단계적 학습에 좋습니다. 매일 1DAY씩 꾸준히 진행하면 2개월이면 완주할 수 있어요.";
+  }else if(pct>=34){
+    level="🥉 초중급";
+    rec="접두사 기초부터 차근차근 다져야 합니다. 하지만 어원 학습을 시작하면 어휘력이 폭발적으로 성장할 수 있어요. pre-, re-, un-, dis- 같은 고빈도 접두사부터 시작하세요.";
+    bookRec="「능률 VOCA 어원편 (어원으로 쉽게 외우는)」을 추천합니다. DAY 01~10의 접두사를 먼저 완벽히 익힌 후, 접미사 → 어근 순서로 나가세요. 클래스카드 앱과 병행하면 암기 효과가 올라갑니다.";
+  }else{
+    level="📚 입문";
+    rec="어원 학습의 첫 걸음을 내딛을 때입니다! 어원을 알면 단어 암기가 훨씬 쉬워지고, 모르는 단어의 뜻도 추론할 수 있게 됩니다. 가장 효율적인 영어 어휘 학습법 중 하나예요.";
+    bookRec="「능률 VOCA 어원편 (어원으로 쉽게 외우는)」부터 시작하세요. 하루 15~20분씩 1DAY 분량을 학습하고, 다음날 복습하는 패턴을 만드세요. 접두사 10개만 익혀도 수백 개의 단어를 이해할 수 있습니다.";
+  }
+
+  document.getElementById('levelBadge').textContent=level;
+  document.getElementById('assessmentText').textContent=rec;
+  document.getElementById('bookrecText').textContent=bookRec;
+
+  const bc=document.getElementById('barsContainer');bc.innerHTML='';
+  for(let d=1;d<=5;d++){
+    const r=byDiff[d],p=r.total>0?(r.correct/r.total)*100:0;
+    bc.innerHTML+=`<div class="bar-row"><div class="bar-label"><span class="name" style="color:${diffColors[d]}">${diffLabels[d]}</span><span class="nums">${r.correct}/${r.total}</span></div><div class="bar-track"><div class="bar-fill" style="width:${p}%;background:${diffColors[d]}"></div></div></div>`;
+  }
+
+  const wl=document.getElementById('wrongList');
+  const wrongs=questions.filter(q=>answers[q.id]!==q.ans);
+  if(!wrongs.length){wl.innerHTML='<p style="color:#86efac;font-size:14px;">모든 문제를 맞혔습니다! 🎉</p>';return}
+  wl.innerHTML=wrongs.map(q=>`<div class="wrong-item"><div class="wi-head"><span class="wi-badge" style="background:${diffColors[q.diff]}22;color:${diffColors[q.diff]}">Q${q.id}</span>${q.word?`<span class="wi-word">${q.word}</span>`:''}</div><div class="wi-q">${q.q}</div><div class="wi-ans"><span class="wa">✗ ${q.opts[answers[q.id]]}</span><span class="arrow">→</span><span class="ca">✓ ${q.opts[q.ans]}</span></div><div class="wi-root">💡 ${q.root}</div><div class="wi-root" style="color:#475569">📘 ${q.day}</div></div>`).join('');
+}
+
+function resetQuiz(){currentQ=0;answers={};locked=false;showScreen('intro')}
+</script>
+</body>
+</html>
